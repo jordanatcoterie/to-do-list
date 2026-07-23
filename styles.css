@@ -118,18 +118,61 @@ body {
   margin-top: 12px;
 }
 
-/* the vermillion "memo" seal, top-right */
-.masthead-mark {
-  writing-mode: vertical-rl;
-  font-family: var(--serif);
-  font-size: 0.98rem;
-  letter-spacing: 0.12em;
-  color: var(--seal);
-  border: 1.5px solid var(--seal);
-  border-radius: 3px;
-  padding: 9px 5px;
-  opacity: 0.85;
+/* mini month calendar, top-right — highlights today */
+.mini-cal {
   user-select: none;
+}
+
+.mini-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 16px);
+  column-gap: 5px;
+  row-gap: 3px;
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-dow,
+.cal-day {
+  width: 16px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 0.6rem;
+}
+
+.cal-dow {
+  margin-bottom: 3px;
+  font-size: 0.54rem;
+  letter-spacing: 0.03em;
+  color: var(--ink-faint);
+}
+
+.cal-day {
+  position: relative;
+  z-index: 0;
+  color: var(--ink-soft);
+}
+
+.cal-day.is-past {
+  color: var(--ink-faint);
+}
+
+.cal-day.is-today {
+  color: var(--peach-ink);
+}
+
+.cal-day.is-today::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  background: var(--peach);
+  border-radius: 4px;
+  z-index: -1;
 }
 
 /* ---- Add form (5 cells: 1 gap + 2 input + 2 meta) --------------- */

@@ -239,6 +239,31 @@ function fillMasthead() {
   document.getElementById("month").textContent = now.toLocaleDateString("en-US", { month: "long" });
   document.getElementById("day").textContent = now.getDate();
   document.getElementById("year").textContent = now.getFullYear();
+  renderMiniCalendar();
+}
+
+// Mini month calendar in the masthead — current month, today highlighted.
+function renderMiniCalendar() {
+  const el = document.getElementById("mini-cal");
+  if (!el) return;
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  const firstWeekday = new Date(year, month, 1).getDay(); // 0 = Sunday
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const cells = ["S", "M", "T", "W", "T", "F", "S"].map(
+    (d) => '<span class="cal-dow">' + d + "</span>"
+  );
+  for (let i = 0; i < firstWeekday; i++) cells.push('<span class="cal-day"></span>');
+  for (let d = 1; d <= daysInMonth; d++) {
+    let cls = "cal-day";
+    if (d === today) cls += " is-today";
+    else if (d < today) cls += " is-past";
+    cells.push('<span class="' + cls + '">' + d + "</span>");
+  }
+  el.innerHTML = '<div class="mini-cal-grid">' + cells.join("") + "</div>";
 }
 
 /* ---- Grid alignment --------------------------------------------- */
