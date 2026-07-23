@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>覚書 — To-Do</title>
+  <meta name="description" content="覚書 (oboegaki) — a minimalist to-do planner inspired by the Hobonichi Techo. Runs in your browser and works offline." />
+  <meta name="theme-color" content="#cf4c1c" />
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="覚書" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="覚書 — To-Do" />
+  <meta property="og:description" content="A minimalist to-do planner inspired by the Hobonichi Techo." />
+  <meta property="og:image" content="icons/icon-512.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="masthead">
+      <div class="masthead-date">
+        <div class="dow" id="dow">—</div>
+        <h1 class="date-main">
+          <span class="month" id="month">—</span>
+          <span class="day" id="day">—</span>
+        </h1>
+        <div class="year" id="year">—</div>
+      </div>
+      <div class="masthead-mark" aria-hidden="true">覚書</div>
+    </header>
+
+    <form class="add" id="add-form" autocomplete="off">
+      <input
+        id="task-input"
+        class="task-input"
+        type="text"
+        placeholder="Write a task…"
+        aria-label="Task description"
+      />
+      <div class="add-meta">
+        <label class="due-field">
+          <span class="due-label">due</span>
+          <input id="due-input" class="due-input" type="date" aria-label="Due date (optional)" />
+        </label>
+        <button type="submit" class="add-btn">Add</button>
+      </div>
+    </form>
+
+    <div class="summary-slot">
+      <p class="summary" id="summary" hidden></p>
+    </div>
+
+    <ul class="list" id="list"></ul>
+
+    <p class="empty" id="empty" hidden>A blank page awaits.</p>
+
+    <footer class="tools">
+      <button type="button" class="tool-btn" id="export-btn">export</button>
+      <span class="tool-sep" aria-hidden="true">·</span>
+      <button type="button" class="tool-btn" id="import-btn">import</button>
+      <input type="file" id="import-input" accept="application/json,.json" hidden />
+      <span class="tool-msg" id="tool-msg" role="status" aria-live="polite"></span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

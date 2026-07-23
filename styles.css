@@ -1,0 +1,415 @@
+/* ---------------------------------------------------------------
+   覚書 (oboegaki) — a minimalist to-do in the spirit of the
+   Hobonichi Techo. Everything is laid out on a real grid module:
+   heights are whole cells, and every rule sits on a grid line.
+----------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --cell:       26px;      /* the grid module — all rhythm derives from it */
+
+  --paper:      #faf9f6;   /* light, near-neutral paper         */
+  --grid:       rgba(100, 101, 103, 0.07);
+  --ink:        #3a362f;   /* soft charcoal, never pure black   */
+  --ink-soft:   #756e60;
+  --ink-faint:  #a89f8c;
+  --line:       #e4e1d9;   /* hairline rules (cooled)           */
+  --check-rest: #b9b6ae;   /* neutral checkbox outline at rest  */
+  --seal:       #cf4c1c;   /* persimmon — hero accent           */
+  --seal-soft:  rgba(207, 76, 28, 0.10);
+  --done:       #b8af9c;   /* completed, faded like old ink     */
+
+  /* riso paper palette (raw reference hues, for tags & fills) */
+  --persimmon:  #d9531e;
+  --green-tag:  #a8c63c;
+  --sky:        #aacbe9;
+  --pink:       #e8618c;
+  --peach:      #f6caa9;
+  --peach-ink:  #b8502b;   /* rust text on peach                */
+
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Songti SC",
+           Georgia, "Times New Roman", serif;
+  --sans:  "Hiragino Kaku Gothic ProN", -apple-system, BlinkMacSystemFont,
+           "Helvetica Neue", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--sans);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  /* y = -1px so grid lines coincide with the 1px border-bottoms below;
+     x is set by app.js to align the grid to the content column. */
+  background-position: 0 -1px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  /* padding is whole cells, so content begins exactly on a grid line */
+  padding: calc(var(--cell) * 3) var(--cell) calc(var(--cell) * 4);
+}
+
+/* ---- Masthead (5 cells tall, ruled at the bottom) --------------- */
+
+.masthead {
+  position: relative;
+  height: calc(var(--cell) * 5);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+}
+
+/* a short "washi" tab of colour sitting on the masthead rule */
+.masthead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: calc(var(--cell) * 2);
+  height: 3px;
+  background: var(--seal);
+  border-radius: 2px;
+}
+
+.masthead-date { line-height: 1; }
+
+.dow {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #2b2a26;
+  background: var(--green-tag);
+  padding: 4px 10px 4px 9px;
+  border-radius: 2px;
+  margin-bottom: 12px;
+}
+
+.date-main {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.7rem;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+.date-main .month { margin-right: 0.12em; }
+
+.year {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+  margin-top: 12px;
+}
+
+/* the vermillion "memo" seal, top-right */
+.masthead-mark {
+  writing-mode: vertical-rl;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  letter-spacing: 0.12em;
+  color: var(--seal);
+  border: 1.5px solid var(--seal);
+  border-radius: 3px;
+  padding: 9px 5px;
+  opacity: 0.85;
+  user-select: none;
+}
+
+/* ---- Add form (5 cells: 1 gap + 2 input + 2 meta) --------------- */
+
+.add {
+  height: calc(var(--cell) * 5);
+  padding-top: var(--cell);
+}
+
+.task-input {
+  width: 100%;
+  height: calc(var(--cell) * 2);          /* underline lands on a grid line */
+  font-family: var(--sans);
+  font-size: 1.18rem;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 2px 8px;
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+
+.task-input::placeholder { color: var(--ink-faint); }
+.task-input:focus { border-bottom-color: var(--seal); }
+
+.add-meta {
+  height: calc(var(--cell) * 2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.due-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.due-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.due-input {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 3px 2px;
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+
+.due-input:focus { border-bottom-color: var(--ink-soft); }
+
+.add-btn {
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--seal);
+  border: 1px solid var(--seal);
+  border-radius: 3px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.add-btn:hover { background: #b8410f; }
+.add-btn:active { transform: translateY(1px); }
+
+/* ---- Summary (a 2-cell slot holding a small chip) --------------- */
+
+.summary-slot {
+  height: calc(var(--cell) * 2);
+  display: flex;
+  align-items: center;
+}
+
+.summary {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--peach-ink);
+  background: var(--peach);
+  padding: 4px 11px;
+  border-radius: 2px;
+  margin: 0;
+}
+
+/* ---- List (each row 3 cells tall, ruled at the bottom) ---------- */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.todo {
+  --accent-ink: var(--seal);          /* checkbox outline / tick  */
+  --accent-fill: var(--seal-soft);    /* checkbox fill when done  */
+  min-height: calc(var(--cell) * 3);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 17px;
+  border-bottom: 1px solid var(--line);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* cycle the checkbox colour down the list — a riso paper spread */
+.todo:nth-child(4n + 1) { --accent-ink: #cf4c1c; --accent-fill: rgba(217, 83, 30, 0.13); }
+.todo:nth-child(4n + 2) { --accent-ink: #7e9b28; --accent-fill: rgba(168, 198, 60, 0.24); }
+.todo:nth-child(4n + 3) { --accent-ink: #4f8bc2; --accent-fill: rgba(170, 203, 233, 0.34); }
+.todo:nth-child(4n + 4) { --accent-ink: #d64f79; --accent-fill: rgba(224, 86, 127, 0.15); }
+
+.todo.entering {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* checkbox */
+.check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1.5px solid var(--check-rest);
+  border-radius: 3px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.check:hover { border-color: var(--accent-ink); background: var(--accent-fill); }
+.check:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+.check svg { width: 15px; height: 15px; display: block; }
+
+.check .tick {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.35s ease;
+}
+
+.todo.completed .check {
+  border-color: var(--accent-ink);
+  background: var(--accent-fill);
+}
+.todo.completed .check .tick { stroke-dashoffset: 0; }
+
+/* content */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.text {
+  position: relative;
+  align-self: flex-start;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--ink);
+  transition: color 0.35s ease;
+  word-break: break-word;
+}
+
+.text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  height: 1.5px;
+  width: 0;
+  background: var(--done);
+  transition: width 0.35s ease 0.05s;
+}
+
+.todo.completed .text { color: var(--done); }
+.todo.completed .text::after { width: 100%; }
+
+/* metadata */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55em;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.meta .due::before,
+.meta .done::before {
+  content: "·";
+  margin-right: 0.55em;
+  color: var(--ink-faint);
+}
+
+.meta .due.overdue { color: var(--seal); }
+.meta .due.overdue::before { color: var(--seal); }
+
+.todo:not(.completed) .meta .done { display: none; }
+
+/* ---- Empty state ------------------------------------------------ */
+
+.empty {
+  text-align: center;
+  padding: calc(var(--cell) * 2) 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink-faint);
+}
+
+/* ---- Small screens (relax the strict grid to avoid overflow) ---- */
+
+@media (max-width: 480px) {
+  .wrap { padding: calc(var(--cell) * 2) 20px calc(var(--cell) * 3); }
+  .date-main { font-size: 2.2rem; }
+  .masthead { height: auto; padding-bottom: var(--cell); }
+  .add { height: auto; padding-bottom: var(--cell); }
+  .task-input { height: auto; }
+  .add-meta { height: auto; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
+  .summary-slot { height: auto; margin: 6px 0 10px; }
+}
+
+/* ---- Tools footer (export / import) ----------------------------- */
+
+.tools {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin-top: calc(var(--cell) * 1.5);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.tool-btn {
+  font-family: var(--sans);
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--ink-faint);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tool-btn:hover { color: var(--seal); }
+.tool-btn:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+
+.tool-sep { color: var(--line); }
+
+.tool-msg {
+  margin-left: 0.4em;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--seal);
+}
+

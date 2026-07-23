@@ -1,0 +1,5 @@
+# Local tooling / editor state — never publish (embeds local paths + username)
+.claude/
+
+# macOS
+.DS_Store
