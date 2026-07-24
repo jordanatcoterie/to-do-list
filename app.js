@@ -322,8 +322,19 @@ function init() {
 
   input.focus();
 
-  // progressive enhancement: offline + installable
+  // progressive enhancement: offline + installable.
+  // On a new deploy the updated worker activates (skipWaiting + clients.claim)
+  // and takes control of this page; reload once so it swaps to the fresh
+  // assets instead of showing the previously cached version. Guarded so the
+  // first-ever install (no prior controller) doesn't reload, and so it can't loop.
   if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloading || !hadController) return;
+      reloading = true;
+      window.location.reload();
+    });
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     });

@@ -1,6 +1,6 @@
 /* 覚書 — service worker: precache the app shell for offline use.
    Bump CACHE_VERSION on every deploy so clients pick up new assets. */
-const CACHE_VERSION = "techo-v2";
+const CACHE_VERSION = "techo-v3";
 const SHELL = [
   "./",
   "index.html",
