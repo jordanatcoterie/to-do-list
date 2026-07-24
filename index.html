@@ -41,15 +41,24 @@
         id="task-input"
         class="task-input"
         type="text"
-        placeholder="Write a task…"
-        aria-label="Task description"
+        placeholder="Write a task..."
+        aria-label="Task title"
       />
-      <div class="add-meta">
-        <label class="due-field">
-          <span class="due-label">due</span>
-          <input id="due-input" class="due-input" type="date" aria-label="Due date (optional)" />
-        </label>
-        <button type="submit" class="add-btn">Add</button>
+      <div class="add-extra">
+        <textarea
+          id="desc-input"
+          class="task-desc"
+          rows="2"
+          placeholder="Add a description... (optional)"
+          aria-label="Task description (optional)"
+        ></textarea>
+        <div class="add-meta">
+          <label class="due-field">
+            <span class="due-label">due</span>
+            <input id="due-input" class="due-input" type="date" aria-label="Due date (optional)" />
+          </label>
+          <button type="submit" class="add-btn">Add</button>
+        </div>
       </div>
     </form>
 
@@ -69,6 +78,32 @@
       <span class="tool-msg" id="tool-msg" role="status" aria-live="polite"></span>
     </footer>
   </main>
+
+  <dialog class="editor" id="editor" aria-labelledby="editor-heading">
+    <form class="editor-form" id="editor-form" autocomplete="off">
+      <h2 class="editor-heading" id="editor-heading">Edit task</h2>
+
+      <label class="field">
+        <span class="field-label">title</span>
+        <input id="edit-title" class="editor-input" type="text" required aria-label="Task title" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">description</span>
+        <textarea id="edit-desc" class="editor-textarea" rows="4" aria-label="Task description"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="field-label">due</span>
+        <input id="edit-due" class="editor-due" type="date" aria-label="Due date (optional)" />
+      </label>
+
+      <div class="editor-actions">
+        <button type="button" class="btn-ghost" id="edit-cancel">Cancel</button>
+        <button type="submit" class="btn-primary" id="edit-save">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="app.js"></script>
 </body>
