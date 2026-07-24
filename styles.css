@@ -175,11 +175,39 @@ body {
   z-index: -1;
 }
 
-/* ---- Add form (7 cells: 1 gap + 2 title + 2 desc + 2 meta) ------ */
+/* ---- Add form: minimal until you start writing, then a light card */
 
 .add {
-  height: calc(var(--cell) * 7);
   padding-top: var(--cell);
+  /* reserve the border so switching to the card doesn't shift the layout */
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+/* the "writing" state: lift the form onto a lighter card. A gap sits below
+   the masthead rule; the negative side margin (matched by the 16px side
+   padding) lets the card bleed outward so the title text stays put while the
+   card grows around it. */
+.add.is-writing {
+  margin: 16px -16px 0;
+  padding: 16px 16px 18px;
+  background: #ffffff;
+  border-color: var(--line);
+  box-shadow: 0 10px 30px rgba(58, 54, 47, 0.10);
+}
+
+/* description + due + add button — revealed only while writing */
+.add-extra { display: none; }
+
+.add.is-writing .add-extra {
+  display: block;
+  animation: addExtraIn 0.24s ease;
+}
+
+@keyframes addExtraIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .task-input {
@@ -201,7 +229,7 @@ body {
 
 .task-desc {
   width: 100%;
-  height: calc(var(--cell) * 2);
+  height: calc(var(--cell) * 1.5);
   font-family: var(--sans);
   font-size: 0.92rem;
   line-height: 1.5;
@@ -209,7 +237,7 @@ body {
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--line);
-  padding: 8px 2px;
+  padding: 6px 2px 5px;
   outline: none;
   resize: none;
   transition: border-color 0.25s ease;
@@ -479,9 +507,8 @@ body {
   .wrap { padding: calc(var(--cell) * 2) 20px calc(var(--cell) * 3); }
   .date-main { font-size: 2.2rem; }
   .masthead { height: auto; padding-bottom: var(--cell); }
-  .add { height: auto; padding-bottom: var(--cell); }
   .task-input { height: auto; }
-  .task-desc { height: auto; min-height: calc(var(--cell) * 2); margin-top: 4px; }
+  .task-desc { height: calc(var(--cell) * 1.5); margin-top: 4px; }
   .add-meta { height: auto; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
   .summary-slot { height: auto; margin: 6px 0 10px; }
 }

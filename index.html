@@ -41,22 +41,24 @@
         id="task-input"
         class="task-input"
         type="text"
-        placeholder="Write a task…"
+        placeholder="Write a task..."
         aria-label="Task title"
       />
-      <textarea
-        id="desc-input"
-        class="task-desc"
-        rows="2"
-        placeholder="Add a description… (optional)"
-        aria-label="Task description (optional)"
-      ></textarea>
-      <div class="add-meta">
-        <label class="due-field">
-          <span class="due-label">due</span>
-          <input id="due-input" class="due-input" type="date" aria-label="Due date (optional)" />
-        </label>
-        <button type="submit" class="add-btn">Add</button>
+      <div class="add-extra">
+        <textarea
+          id="desc-input"
+          class="task-desc"
+          rows="2"
+          placeholder="Add a description... (optional)"
+          aria-label="Task description (optional)"
+        ></textarea>
+        <div class="add-meta">
+          <label class="due-field">
+            <span class="due-label">due</span>
+            <input id="due-input" class="due-input" type="date" aria-label="Due date (optional)" />
+          </label>
+          <button type="submit" class="add-btn">Add</button>
+        </div>
       </div>
     </form>
 

@@ -384,6 +384,19 @@ function init() {
     input.focus();
   });
 
+  // progressive disclosure: keep the form to just the title until the user
+  // engages, then reveal the description + due + add button on a card.
+  const addHasContent = () =>
+    input.value.trim() !== "" || desc.value.trim() !== "" || due.value !== "";
+
+  form.addEventListener("focusin", () => form.classList.add("is-writing"));
+  form.addEventListener("focusout", (e) => {
+    // stay open while focus is still somewhere inside the form
+    if (e.relatedTarget && form.contains(e.relatedTarget)) return;
+    // otherwise collapse back to the minimal state, unless a task is in progress
+    if (!addHasContent()) form.classList.remove("is-writing");
+  });
+
   // edit dialog
   const editor = document.getElementById("editor");
   document.getElementById("editor-form").addEventListener("submit", (e) => {
@@ -412,7 +425,8 @@ function init() {
     importInput.value = ""; // allow re-selecting the same file
   });
 
-  input.focus();
+  // the title is intentionally not auto-focused, so the add form stays
+  // collapsed (title only) until the user engages with it.
 
   // progressive enhancement: offline + installable.
   // On a new deploy the updated worker activates (skipWaiting + clients.claim)
