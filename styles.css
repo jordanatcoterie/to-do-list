@@ -175,10 +175,10 @@ body {
   z-index: -1;
 }
 
-/* ---- Add form (5 cells: 1 gap + 2 input + 2 meta) --------------- */
+/* ---- Add form (7 cells: 1 gap + 2 title + 2 desc + 2 meta) ------ */
 
 .add {
-  height: calc(var(--cell) * 5);
+  height: calc(var(--cell) * 7);
   padding-top: var(--cell);
 }
 
@@ -198,6 +198,25 @@ body {
 
 .task-input::placeholder { color: var(--ink-faint); }
 .task-input:focus { border-bottom-color: var(--seal); }
+
+.task-desc {
+  width: 100%;
+  height: calc(var(--cell) * 2);
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 2px;
+  outline: none;
+  resize: none;
+  transition: border-color 0.25s ease;
+}
+
+.task-desc::placeholder { color: var(--ink-faint); }
+.task-desc:focus { border-bottom-color: var(--seal); }
 
 .add-meta {
   height: calc(var(--cell) * 2);
@@ -341,6 +360,7 @@ body {
 
 /* content */
 .content {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -370,6 +390,53 @@ body {
 
 .todo.completed .text { color: var(--done); }
 .todo.completed .text::after { width: 100%; }
+
+/* description (optional, secondary note under the title) */
+.desc {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  white-space: pre-wrap;      /* keep the line breaks the user typed */
+  word-break: break-word;
+}
+
+.todo.completed .desc { color: var(--done); }
+
+/* edit affordance (revealed on hover for pointer devices, always shown on touch) */
+.edit {
+  flex: none;
+  margin-top: 1px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+.edit svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.edit:hover { color: var(--seal); background: var(--seal-soft); }
+.edit:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .edit { opacity: 0; }
+  .todo:hover .edit,
+  .edit:focus-visible { opacity: 1; }
+}
 
 /* metadata */
 .meta {
@@ -414,6 +481,7 @@ body {
   .masthead { height: auto; padding-bottom: var(--cell); }
   .add { height: auto; padding-bottom: var(--cell); }
   .task-input { height: auto; }
+  .task-desc { height: auto; min-height: calc(var(--cell) * 2); margin-top: 4px; }
   .add-meta { height: auto; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
   .summary-slot { height: auto; margin: 6px 0 10px; }
 }
@@ -455,4 +523,114 @@ body {
   letter-spacing: 0.02em;
   color: var(--seal);
 }
+
+/* ---- Editor dialog (edit a task) -------------------------------- */
+
+.editor {
+  width: min(440px, calc(100vw - var(--cell) * 2));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(58, 54, 47, 0.25);
+}
+
+.editor::backdrop { background: rgba(58, 54, 47, 0.35); }
+
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cell);
+  padding: calc(var(--cell) * 1.5);
+}
+
+.editor-heading {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.editor-input,
+.editor-textarea,
+.editor-due {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 2px;
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+
+.editor-input { font-size: 1.1rem; }
+
+.editor-textarea {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: calc(var(--cell) * 3);
+}
+
+.editor-due {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  align-self: flex-start;
+}
+
+.editor-input:focus,
+.editor-textarea:focus { border-bottom-color: var(--seal); }
+.editor-due:focus { border-bottom-color: var(--ink-soft); }
+
+.editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.btn-primary,
+.btn-ghost {
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-primary {
+  color: var(--paper);
+  background: var(--seal);
+  border: 1px solid var(--seal);
+}
+
+.btn-primary:hover { background: #b8410f; }
+.btn-primary:active { transform: translateY(1px); }
+
+.btn-ghost {
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.btn-ghost:hover { border-color: var(--ink-soft); }
 

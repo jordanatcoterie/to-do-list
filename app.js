@@ -4,8 +4,13 @@
 
 const STORAGE_KEY = "techo.todos.v1";
 
-/** @type {Array<{id:string,text:string,createdAt:string,dueDate:string|null,completed:boolean,completedAt:string|null}>} */
+/** @type {Array<{id:string,text:string,description:string,createdAt:string,dueDate:string|null,completed:boolean,completedAt:string|null}>} */
 let todos = [];
+
+// Which task the edit dialog is currently editing, and the control to
+// return focus to when it closes.
+let editingId = null;
+let editReturnFocus = null;
 
 /* ---- Persistence ------------------------------------------------ */
 
@@ -55,6 +60,12 @@ const CHECK_SVG =
   '<path class="tick" d="M5 12.5 L10 17.5 L19 6.5" />' +
   "</svg>";
 
+const EDIT_SVG =
+  '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M4 20 L4 16 L14.5 5.5 L18.5 9.5 L8 20 Z" />' +
+  '<path d="M12.5 7.5 L16.5 11.5" />' +
+  "</svg>";
+
 /* ---- Rendering -------------------------------------------------- */
 
 function renderItem(todo) {
@@ -81,6 +92,13 @@ function renderItem(todo) {
   text.textContent = todo.text;
   content.appendChild(text);
 
+  if (todo.description) {
+    const desc = document.createElement("div");
+    desc.className = "desc";
+    desc.textContent = todo.description;
+    content.appendChild(desc);
+  }
+
   const meta = document.createElement("div");
   meta.className = "meta";
 
@@ -103,8 +121,17 @@ function renderItem(todo) {
 
   content.appendChild(meta);
 
+  // edit affordance
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.className = "edit";
+  edit.setAttribute("aria-label", "Edit task");
+  edit.innerHTML = EDIT_SVG;
+  edit.addEventListener("click", () => openEditor(todo.id, edit));
+
   li.appendChild(check);
   li.appendChild(content);
+  li.appendChild(edit);
   return li;
 }
 
@@ -135,10 +162,11 @@ function refreshChrome() {
 
 /* ---- Actions ---------------------------------------------------- */
 
-function addTodo(text, dueDate) {
+function addTodo(text, dueDate, description) {
   const todo = {
     id: uid(),
     text: text.trim(),
+    description: (description || "").trim(),
     createdAt: new Date().toISOString(),
     dueDate: dueDate || null,
     completed: false,
@@ -176,6 +204,50 @@ function toggle(id) {
   refreshChrome();
 }
 
+/* ---- Editing ---------------------------------------------------- */
+
+// Open the edit dialog for a task, prefilled with its current values.
+function openEditor(id, trigger) {
+  const todo = todos.find((t) => t.id === id);
+  if (!todo) return;
+
+  editingId = id;
+  editReturnFocus = trigger || null;
+
+  document.getElementById("edit-title").value = todo.text;
+  document.getElementById("edit-desc").value = todo.description || "";
+  document.getElementById("edit-due").value = todo.dueDate || "";
+
+  document.getElementById("editor").showModal();
+  const title = document.getElementById("edit-title");
+  title.focus();
+  title.select();
+}
+
+// Commit the dialog's fields back to the task being edited.
+function saveEdit() {
+  const todo = todos.find((t) => t.id === editingId);
+  if (!todo) return;
+
+  const title = document.getElementById("edit-title").value.trim();
+  if (!title) {
+    document.getElementById("edit-title").focus();
+    return;
+  }
+
+  todo.text = title;
+  todo.description = document.getElementById("edit-desc").value.trim();
+  todo.dueDate = document.getElementById("edit-due").value || null;
+  save();
+  render();
+
+  // return focus to the (freshly re-rendered) row's edit button
+  const btn = document.querySelector('.todo[data-id="' + editingId + '"] .edit');
+  if (btn) editReturnFocus = btn;
+
+  document.getElementById("editor").close();
+}
+
 /* ---- Backup: export / import ------------------------------------ */
 
 // Download the current list as a JSON file.
@@ -197,6 +269,7 @@ function isValidTodo(t) {
     t && typeof t === "object" &&
     typeof t.id === "string" &&
     typeof t.text === "string" &&
+    (t.description === undefined || t.description === null || typeof t.description === "string") &&
     typeof t.createdAt === "string" &&
     (t.dueDate === null || typeof t.dueDate === "string") &&
     typeof t.completed === "boolean" &&
@@ -294,6 +367,7 @@ function init() {
 
   const form = document.getElementById("add-form");
   const input = document.getElementById("task-input");
+  const desc = document.getElementById("desc-input");
   const due = document.getElementById("due-input");
 
   form.addEventListener("submit", (e) => {
@@ -303,10 +377,28 @@ function init() {
       input.focus();
       return;
     }
-    addTodo(text, due.value || null);
+    addTodo(text, due.value || null, desc.value);
     input.value = "";
+    desc.value = "";
     due.value = "";
     input.focus();
+  });
+
+  // edit dialog
+  const editor = document.getElementById("editor");
+  document.getElementById("editor-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveEdit();
+  });
+  document.getElementById("edit-cancel").addEventListener("click", () => editor.close());
+  // click on the backdrop (the dialog element itself) dismisses
+  editor.addEventListener("click", (e) => {
+    if (e.target === editor) editor.close();
+  });
+  editor.addEventListener("close", () => {
+    editingId = null;
+    if (editReturnFocus && document.contains(editReturnFocus)) editReturnFocus.focus();
+    editReturnFocus = null;
   });
 
   // backup: export / import
